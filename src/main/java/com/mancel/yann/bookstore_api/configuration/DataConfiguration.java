@@ -6,7 +6,7 @@ import com.mancel.yann.bookstore_api.data.mappers.DataMapper;
 import com.mancel.yann.bookstore_api.data.entities.AuthorEntity;
 import com.mancel.yann.bookstore_api.domain.delegates.TransactionDelegate;
 import com.mancel.yann.bookstore_api.domain.models.AuthorModel;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;

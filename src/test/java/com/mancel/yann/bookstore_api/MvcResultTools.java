@@ -1,7 +1,7 @@
 package com.mancel.yann.bookstore_api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.method.HandlerMethod;
@@ -25,7 +25,7 @@ public abstract class MvcResultTools {
         var response = mvcResult.getResponse();
         try {
             return response.getContentAsString().equals(objectMapper.writeValueAsString(object));
-        } catch (UnsupportedEncodingException | JsonProcessingException e) {
+        } catch (UnsupportedEncodingException | JacksonException e) {
             throw new RuntimeException(e);
         }
     }
