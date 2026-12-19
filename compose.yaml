@@ -20,84 +20,95 @@ services:
       retries: 3
       start_period: 3s
 
-  loki:
-    image: grafana/loki:3.6.3
-    container_name: loki
-    restart: unless-stopped
-    ports:
-      - "3100:3100"
-    command: -config.file=/etc/loki/local-config.yaml
-    volumes:
-      - ./tools/data/loki:/loki
-      - ./tools/configurations/loki/local-config.yml:/etc/loki/local-config.yml
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  alloy:
-    image: grafana/alloy:v1.12.1
-    container_name: alloy
-    restart: unless-stopped
-    ports:
-      - "12345:12345"
-    command: run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
-    volumes:
-      - ./tools/configurations/alloy/config.alloy:/etc/alloy/config.alloy
-      - ./tmp/logs:/tmp/logs
-    depends_on:
-      loki:
-        condition: service_started
-
-  prometheus:
-    image: prom/prometheus:v3.9.1
-    container_name: prometheus
-    restart: unless-stopped
-    ports:
-      - "9090:9090"
-    command: --config.file=/etc/prometheus/prometheus.yml
-    volumes:
-      - ./tools/data/prometheus:/prometheus
-      - ./tools/configurations/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  tempo:
-    image: grafana/tempo:2.9.0
-    container_name: tempo
-    restart: unless-stopped
-    ports:
-      - "3200:3200" # tempo
-      - "9411:9411" # zipkin
-    command: -config.file=/etc/tempo.yaml
-    volumes:
-      - ./tools/data/tempo:/var/tempo
-      - ./tools/configurations/tempo/tempo.yml:/etc/tempo.yaml
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  grafana:
-    image: grafana/grafana:11.6.9
-    container_name: grafana
-    restart: unless-stopped
+  grafana-lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    container_name: grafana-lgtm
     ports:
       - "3000:3000"
-    environment:
-      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
-      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
-      - GF_AUTH_ANONYMOUS_ENABLED=true
-      - GF_AUTH_BASIC_NABLE=false
-      - GF_FEATURE_TOGGLES_ENABLE=accessControlOnCall
-    volumes:
-      - ./tools/data/grafana/data:/var/lib/grafana
-      - ./tools/configurations/grafana:/etc/grafana/provisioning/datasources
+      - "4317:4317"
+      - "4318:4318"
     depends_on:
-      loki:
-        condition: service_started
-      alloy:
-        condition: service_started
-      prometheus:
-        condition: service_started
-      tempo:
-        condition: service_started
+      postgres:
+        condition: service_healthy
+
+#  loki:
+#    image: grafana/loki:3.6.3
+#    container_name: loki
+#    restart: unless-stopped
+#    ports:
+#      - "3100:3100"
+#    command: -config.file=/etc/loki/local-config.yaml
+#    volumes:
+#      - ./tools/data/loki:/loki
+#      - ./tools/configurations/loki/local-config.yml:/etc/loki/local-config.yml
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+
+#  alloy:
+#    image: grafana/alloy:v1.12.1
+#    container_name: alloy
+#    restart: unless-stopped
+#    ports:
+#      - "12345:12345"
+#    command: run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+#    volumes:
+#      - ./tools/configurations/alloy/config.alloy:/etc/alloy/config.alloy
+#      - ./tmp/logs:/tmp/logs
+#    depends_on:
+#      loki:
+#        condition: service_started
+
+#  prometheus:
+#    image: prom/prometheus:v3.9.1
+#    container_name: prometheus
+#    restart: unless-stopped
+#    ports:
+#      - "9090:9090"
+#    command: --config.file=/etc/prometheus/prometheus.yml
+#    volumes:
+#      - ./tools/data/prometheus:/prometheus
+#      - ./tools/configurations/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+
+#  tempo:
+#    image: grafana/tempo:2.9.0
+#    container_name: tempo
+#    restart: unless-stopped
+#    ports:
+#      - "3200:3200" # tempo
+#      - "9411:9411" # zipkin
+#    command: -config.file=/etc/tempo.yaml
+#    volumes:
+#      - ./tools/data/tempo:/var/tempo
+#      - ./tools/configurations/tempo/tempo.yml:/etc/tempo.yaml
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+
+#  grafana:
+#    image: grafana/grafana:11.6.9
+#    container_name: grafana
+#    restart: unless-stopped
+#    ports:
+#      - "3000:3000"
+#    environment:
+#      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+#      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+#      - GF_AUTH_ANONYMOUS_ENABLED=true
+#      - GF_AUTH_BASIC_NABLE=false
+#      - GF_FEATURE_TOGGLES_ENABLE=accessControlOnCall
+#    volumes:
+#      - ./tools/data/grafana/data:/var/lib/grafana
+#      - ./tools/configurations/grafana:/etc/grafana/provisioning/datasources
+#    depends_on:
+#      loki:
+#        condition: service_started
+#      alloy:
+#        condition: service_started
+#      prometheus:
+#        condition: service_started
+#      tempo:
+#        condition: service_started

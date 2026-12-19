@@ -15,10 +15,13 @@ spring:
   sql:
     init:
       mode: always
+
 logging:
   level:
     org:
       springframework:
+        boot:
+          opentelemetry: DEBUG
         orm:
           jpa: DEBUG
         transaction:
@@ -36,7 +39,7 @@ logging:
       max-history: 30
       total-size-cap: 3GB
   pattern:
-    console: "[%clr(${LOG_LEVEL_PATTERN:%5p})] - [%clr(%logger{36}){cyan}] - %m%n${LOG_EXCEPTION_CONVERSION_WORD:%wEx}"
+    console: "[%clr(${LOG_LEVEL_PATTERN:%5p})] - [%clr(%logger{36}){cyan}] - [%X{traceId:-}, %X{spanId:-}] - %m%n${LOG_EXCEPTION_CONVERSION_WORD:%wEx}"
 
 management:
   endpoints:
@@ -59,9 +62,19 @@ management:
   tracing:
     sampling:
       probability: 1.0
-  zipkin:
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+  opentelemetry:
     tracing:
-      endpoint: http://localhost:9411/api/v2/spans
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
 
 springdoc:
   show-actuator: true
