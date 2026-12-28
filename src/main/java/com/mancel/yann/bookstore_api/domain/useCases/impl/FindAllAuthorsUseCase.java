@@ -6,7 +6,12 @@ import com.mancel.yann.bookstore_api.domain.useCases.FindAllUseCase;
 
 import java.util.List;
 
-public record FindAllAuthorsUseCase(AuthorRepository authorRepository) implements FindAllUseCase<AuthorModel> {
+public class FindAllAuthorsUseCase implements FindAllUseCase<AuthorModel> {
+    private final AuthorRepository authorRepository;
+
+    public FindAllAuthorsUseCase(AuthorRepository authorRepository) {
+        this.authorRepository = authorRepository;
+    }
 
     @Override
     public List<AuthorModel> execute() {

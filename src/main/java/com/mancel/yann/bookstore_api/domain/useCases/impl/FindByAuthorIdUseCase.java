@@ -8,7 +8,12 @@ import com.mancel.yann.bookstore_api.domain.useCases.FindByIdUseCase;
 import java.text.MessageFormat;
 import java.util.UUID;
 
-public record FindByAuthorIdUseCase(AuthorRepository authorRepository) implements FindByIdUseCase<AuthorModel> {
+public class FindByAuthorIdUseCase implements FindByIdUseCase<AuthorModel> {
+    private final AuthorRepository authorRepository;
+
+    public FindByAuthorIdUseCase(AuthorRepository authorRepository) {
+        this.authorRepository = authorRepository;
+    }
 
     @Override
     public AuthorModel execute(UUID id) {
