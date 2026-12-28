@@ -7,8 +7,15 @@ import com.mancel.yann.bookstore_api.domain.exceptions.TransactionException;
 import com.mancel.yann.bookstore_api.domain.repositories.AuthorRepository;
 import com.mancel.yann.bookstore_api.domain.useCases.SaveUseCase;
 
-public record SaveAuthorUseCase(TransactionDelegate transactionDelegate,
-                                AuthorRepository authorRepository) implements SaveUseCase<AuthorModel> {
+public class SaveAuthorUseCase implements SaveUseCase<AuthorModel> {
+    private final TransactionDelegate transactionDelegate;
+    private final AuthorRepository authorRepository;
+
+    public SaveAuthorUseCase(TransactionDelegate transactionDelegate,
+                             AuthorRepository authorRepository) {
+        this.transactionDelegate = transactionDelegate;
+        this.authorRepository = authorRepository;
+    }
 
     @Override
     public AuthorModel execute(AuthorModel transientModel) {
