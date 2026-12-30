@@ -5,3 +5,6 @@ spring:
     open-in-view: false
   profiles:
     active: dev
+  config:
+    import:
+      - file:.env[.properties]
